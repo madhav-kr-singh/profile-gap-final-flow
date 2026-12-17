@@ -141,13 +141,182 @@
         .fjqopt{display:flex;width:100%;box-sizing:border-box;align-items:center;min-height:38px;padding:9px 12px;border:1px solid #dfe6e1;border-radius:10px;background:#fff;font-size:11px;font-weight:700;font-family:inherit;color:#26312a;cursor:pointer;margin-bottom:6px;text-align:left}
         .fjqopt.sel{border-color:var(--g);background:#e9f4ee;color:#0b6e4f;box-shadow:0 0 0 1px var(--g) inset}
         .fjqfoot{font-size:9px;color:#8a9490;margin:4px 0 0;line-height:1.5}
+        .qgal{grid-column:1/-1;margin-bottom:clamp(28px,4vw,52px)}
+        .qgalhead{max-width:760px;margin:0 auto 22px;text-align:center}
+        .qgalhead h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;color:#17231d}
+        .qgalhead p{margin:10px 0 0;color:#53615a;font-size:14px;line-height:1.6}
+        .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+        .qcard{background:#fff;border:1px solid #e7ece9;border-radius:18px;padding:14px 13px 12px;box-shadow:0 12px 30px rgba(20,38,29,.09);display:flex;flex-direction:column}
+        .qmeta{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+        .qmeta .fjlvl{margin-bottom:0}
+        .qmeta b{font-size:11px;color:#3c4a42;font-weight:800}
+        .qmeta small{margin-left:auto;font-size:8px;color:#98a29c;font-weight:600;letter-spacing:.02em}
+        .qcard .question-title{font-size:13px;line-height:18px;text-align:center}
+        .qcard .steps{margin:8px 0 10px}
+        .qcard .fjq{font-size:12px;font-weight:650;margin:0 0 7px;line-height:1.5}
+        .qcard .whyline{text-align:center;font-size:9px;padding:7px 8px;margin-bottom:9px}
+        .qopts{display:grid;gap:6px;margin-top:2px}
+        .qopt{display:flex;align-items:center;width:100%;box-sizing:border-box;min-height:34px;padding:8px 11px;border:1px solid #dfe6e1;border-radius:10px;background:#fff;font-size:10.5px;font-weight:700;font-family:inherit;color:#26312a;cursor:pointer;text-align:left}
+        .qopt.sel{border-color:var(--g);background:#e9f4ee;color:#0b6e4f;box-shadow:0 0 0 1px var(--g) inset}
+        .qcard .yn{margin-top:2px}
+        .qcard .yn .choice{min-height:42px;font-size:11px;padding:8px 6px}
+        .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+        .qchip{border:1px solid #dfe6e1;border-radius:999px;background:#fff;padding:6px 11px;font-size:10px;font-weight:700;color:#26312a;cursor:pointer;font-family:inherit}
+        .qchip.sel{border-color:var(--g);background:#e9f4ee;color:#0b6e4f;box-shadow:0 0 0 1px var(--g) inset}
+        .qsearch{display:flex;align-items:center;gap:6px;border:1px solid #dfe6e1;border-radius:10px;padding:7px 10px;font-size:10px;color:#98a29c;margin-bottom:6px;background:#fafcfb}
+        .qconfirm{width:100%;min-height:36px;border:0;border-radius:9px;background:var(--g);color:#fff;font-weight:800;font-size:11px;margin-top:10px;font-family:inherit}
+        .qskip{display:block;margin:7px auto 0;background:none;border:none;color:var(--g);font-weight:700;font-size:10px;font-family:inherit;padding:2px 8px}
+        .qfoot{font-size:8.5px;color:#8a9490;margin:7px 0 0;line-height:1.5;text-align:center}
+        @media (max-width:1100px){.qgrid{grid-template-columns:repeat(2,1fr)}}
         @media (max-width:900px){.page{grid-template-columns:1fr;align-items:start;gap:24px}.intro{max-width:680px;text-align:center;margin:0 auto}h1{max-width:none;font-size:clamp(36px,9vw,54px)}.lede{margin-left:auto;margin-right:auto}.instructions{max-width:380px;margin-left:auto;margin-right:auto;text-align:left}.actions{justify-content:center}.mockup-stage{min-height:690px}}
+        @media (max-width:560px){.qgrid{grid-template-columns:1fr}}
         @media (max-width:430px){.page{padding:14px}.mockup-stage{padding:8px;min-height:650px;border-radius:24px}.phonewrap{width:304px;height:645px}.phone{transform:scale(.75)}}
     </style>
 </head>
 
 <body>
     <main class="page">
+        <section class="qgal" aria-labelledby="qgal-title">
+            <div class="qgalhead">
+                <p class="eyebrow" style="margin-bottom:12px">Question mockups &middot; missing facts</p>
+                <h2 id="qgal-title">The 8 missing-fact questions, verbatim</h2>
+                <p>Every card is the exact modal a candidate sees when that fact is missing from their profile &mdash; question in the job&rsquo;s own language, green why-pill, options, Confirm and a guilt-free Skip. Maximum two of these ever appear in one apply, level L1 first. Try tapping the options.</p>
+            </div>
+            <div class="qgrid">
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L1</span><b>Education</b><small>master single choice</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">This job needs <b>ITI</b>. Did you complete it?</p>
+                    <div class="whyline">We ask because education is mandatory for this job.</div>
+                    <div class="qopts" data-qgroup>
+                        <button class="qopt" type="button">10th Pass</button>
+                        <button class="qopt" type="button">12th Pass</button>
+                        <button class="qopt sel" type="button">ITI</button>
+                        <button class="qopt" type="button">Diploma</button>
+                        <button class="qopt" type="button">Graduate</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Writes through to the profile education field when empty &mdash; never overwrites a conflicting value.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L1</span><b>Trade</b><small>master single choice</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">This job is for <b>Warehouse Technician</b>. What is your trade?</p>
+                    <div class="whyline">Recruiters match candidates by trade first.</div>
+                    <div class="qsearch">&#128270;&nbsp; Search your trade&hellip;</div>
+                    <div class="qopts" data-qgroup>
+                        <button class="qopt" type="button">Electrician</button>
+                        <button class="qopt" type="button">Fitter</button>
+                        <button class="qopt sel" type="button">Warehouse Technician</button>
+                        <button class="qopt" type="button">Welder</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Long master lists stay searchable &mdash; correcting later is one tap.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L1</span><b>Location</b><small>master single choice</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">This job is in <b>Palnadu</b>. Where do you live?</p>
+                    <div class="whyline">Recruiters shortlist candidates who can reach the job location.</div>
+                    <div class="qsearch">&#128270;&nbsp; Search your district&hellip;</div>
+                    <div class="qopts" data-qgroup>
+                        <button class="qopt sel" type="button">Palnadu</button>
+                        <button class="qopt" type="button">Guntur</button>
+                        <button class="qopt" type="button">Krishna</button>
+                        <button class="qopt" type="button">Prakasam</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Answer refreshes freshness for 6 months &mdash; then only a light reconfirm, never a re-ask.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L2</span><b>Experience</b><small>master single choice</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">This job needs <b>3&ndash;5 years</b> experience. How much have you worked?</p>
+                    <div class="whyline">This job asks for specific experience.</div>
+                    <div class="qopts" data-qgroup>
+                        <button class="qopt" type="button">Fresher</button>
+                        <button class="qopt" type="button">1&ndash;2 years</button>
+                        <button class="qopt sel" type="button">3&ndash;5 years</button>
+                        <button class="qopt" type="button">5+ years</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Bands are one-directional in scoring &mdash; more experience than asked still counts as matched.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L2</span><b>Skills</b><small>multi-select chips</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">Which of your skills are strongest for this job?</p>
+                    <div class="whyline">Recruiters shortlist complete profiles first.</div>
+                    <div class="qchips" data-qmulti>
+                        <button class="qchip sel" type="button">Loading / unloading</button>
+                        <button class="qchip sel" type="button">Inventory handling</button>
+                        <button class="qchip" type="button">Forklift operation</button>
+                        <button class="qchip" type="button">Packaging</button>
+                        <button class="qchip" type="button">Quality check</button>
+                        <button class="qchip" type="button">Barcode scanning</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Several can be picked &mdash; skills merge into the profile, never replace. Adding a skill never blocks you.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L2</span><b>Two-wheeler + DL</b><small>yes / no chips</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">Do you have a two-wheeler with a driving licence?</p>
+                    <div class="whyline">This job needs travel between sites.</div>
+                    <div class="yn" data-qgroup><button class="choice sel" type="button">Yes</button><button class="choice" type="button">No</button></div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">A plain honest answer &mdash; &ldquo;No&rdquo; never blocks the application either.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L2</span><b>Passport</b><small>yes / no chips</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">Do you have a passport?</p>
+                    <div class="whyline">This job can involve overseas placement.</div>
+                    <div class="yn" data-qgroup><button class="choice" type="button">Yes</button><button class="choice sel" type="button">No</button></div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Only asked when the job actually needs it &mdash; irrelevant facts are never in the sheet.</p>
+                </div>
+
+                <div class="qcard" data-qcard>
+                    <div class="qmeta"><span class="fjlvl">L2</span><b>Expected salary</b><small>master single choice</small></div>
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <p class="fjq">What monthly salary do you expect?</p>
+                    <div class="whyline">Recruiters use salary expectations to decide quickly.</div>
+                    <div class="qopts" data-qgroup>
+                        <button class="qopt" type="button">Rs. 8,000 &ndash; 10,000</button>
+                        <button class="qopt sel" type="button">Rs. 10,000 &ndash; 12,000</button>
+                        <button class="qopt" type="button">Rs. 12,000 &ndash; 15,000</button>
+                        <button class="qopt" type="button">Above Rs. 15,000</button>
+                    </div>
+                    <button class="qconfirm" type="button">Confirm and apply</button>
+                    <button class="qskip" type="button">Skip</button>
+                    <p class="qfoot">Deliberately asked without the job&rsquo;s figure &mdash; the answer is the candidate&rsquo;s own expectation, never an echo. Missing-only: salary never becomes a mismatch question.</p>
+                </div>
+
+            </div>
+        </section>
         <section class="intro" aria-labelledby="page-title">
             <p class="eyebrow">09 · Final flow · decided</p>
             <h1 id="page-title">End-to-end apply flow</h1>
@@ -362,6 +531,20 @@
                 const ms2 = q('.fjmiss');
                 if (ms2 && left > 0) ms2.textContent = left + (left === 1 ? ' detail missing' : ' details missing');
             }
+        });
+
+        document.addEventListener('click', e => {
+            //  gallery cards: single-select option lists and yes/no pairs pick exclusively,
+            //  skill chips toggle independently — visual demo only, no state beyond the cards.
+            const single = e.target.closest('[data-qgroup] .qopt, [data-qgroup].yn .choice');
+            if (single) {
+                const group = single.closest('[data-qgroup]');
+                group.querySelectorAll('.qopt,.choice').forEach(c => c.classList.remove('sel'));
+                single.classList.add('sel');
+                return;
+            }
+            const chip = e.target.closest('[data-qmulti] .qchip');
+            if (chip) chip.classList.toggle('sel');
         });
 
         document.addEventListener('keydown', e => {
