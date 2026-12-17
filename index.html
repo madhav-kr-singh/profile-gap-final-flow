@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>09 · Final flow — end-to-end</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap">
+    <style>
+        :root{--g:#0b6e4f;--ink:#1b1f1d;--muted:#5b6661;--bg:#f3f6f4;--soft:#e6f4ee;font-family:Roboto,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink)}
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100dvh;background:radial-gradient(circle at 18% 8%,rgba(11,110,79,.12),transparent 28rem),linear-gradient(135deg,#f7faf8 0%,#eef4f0 48%,#e8f0eb 100%);font-size:14px;line-height:1.4}
+        button{cursor:pointer;color:inherit;font:inherit}
+        .hidden,.fhide{display:none!important}
+        .page{width:min(1180px,100%);min-height:100dvh;margin:0 auto;padding:clamp(18px,4vw,48px);display:grid;grid-template-columns:minmax(280px,430px) minmax(320px,1fr);align-items:center;gap:clamp(24px,5vw,72px)}
+        .intro{max-width:430px}
+        .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 10px;border:1px solid rgba(11,110,79,.18);border-radius:999px;background:rgba(255,255,255,.72);color:var(--g);font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+        .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g)}
+        h1{margin:0;max-width:10ch;font-size:clamp(38px,5vw,64px);line-height:.96;letter-spacing:-.055em;color:#17231d}
+        .lede{margin:20px 0 0;max-width:36rem;color:#53615a;font-size:clamp(15px,1.6vw,17px);line-height:1.65}
+        .instructions{margin:28px 0 0;padding:0;display:grid;gap:10px;list-style:none}
+        .instructions li{display:flex;align-items:center;gap:10px;color:#33443b;font-size:13px;font-weight:650}
+        .instructions span{flex:none;width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:#dfeee6;color:var(--g);font-size:11px;font-weight:800}
+        .actions{margin-top:30px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .restart{border:0;border-radius:12px;background:var(--g);color:#fff;min-height:44px;padding:0 18px;font-weight:800;box-shadow:0 10px 22px rgba(11,110,79,.18)}
+        .hint{color:#68766f;font-size:12px}
+        .mockup-stage{position:relative;display:grid;place-items:center;min-height:720px;padding:18px;border:1px solid rgba(255,255,255,.8);border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.34)),repeating-linear-gradient(90deg,rgba(11,110,79,.035) 0 1px,transparent 1px 54px),repeating-linear-gradient(0deg,rgba(11,110,79,.035) 0 1px,transparent 1px 54px);box-shadow:0 28px 70px rgba(30,55,43,.12);overflow:hidden}
+        .mockup-stage:before{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-90px;border-radius:50%;background:rgba(11,110,79,.09)}
+        .phonewrap{width:333px;height:705px;overflow:hidden;position:relative;z-index:1}
+        .phone{height:860px;width:406px;transform:scale(.82);transform-origin:top left;position:relative;overflow:hidden;border:8px solid #26312a;border-radius:34px;background:#fff;box-shadow:0 28px 55px rgba(20,38,29,.24)}
+        .pi{height:100%;display:flex;flex-direction:column;position:relative;background:#f6f7f5;color:var(--ink);font-size:14px;line-height:20px}
+        .appbar{height:64px;flex:none;display:flex;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid #e1e6e3}
+        .brand{display:flex;align-items:center;gap:10px}
+        .brand .logo{width:44px;height:44px;border-radius:12px;display:block;object-fit:contain}
+        .brandtxt{display:flex;flex-direction:column}
+        .brandtxt b{color:var(--g);font-size:19px;line-height:21px;font-weight:800;letter-spacing:-.4px}
+        .brandtxt small{color:var(--g);font-size:10px;line-height:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+        .screen{flex:1;min-height:0;overflow:auto;scrollbar-width:none;position:relative}
+        .screen::-webkit-scrollbar{display:none}
+        .bottom{height:64px;flex:none;display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid #dde3df}
+        .navitem{min-width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#66736d;font-size:10px;font-weight:500}
+        .navitem img{width:26px;height:26px;display:block;object-fit:contain}
+        .navitem.active{color:var(--g);font-weight:750}
+        .muted{color:var(--muted)}
+        .tiny{font-size:10px;line-height:14px}
+        .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:999px;font-size:10px;line-height:13px;font-weight:750;border:1px solid transparent}
+        .chip.match{background:#e4f4e9;color:#0b6e4f}
+        .chip.discuss{background:#fff2cf;color:#8a5a00}
+        .ring{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--g) 0 72%,#e2e9e5 72% 100%);position:relative;flex:none}
+        .ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+        .ring b{position:relative;font-size:17px}
+        .meter{height:8px;border-radius:99px;background:#e3e9e6;overflow:hidden}
+        .meter i{display:block;height:100%;border-radius:99px;background:var(--g);transition:width .28s ease}
+        .question-title{font-size:18px;line-height:24px;font-weight:800;letter-spacing:-.25px;margin:0}
+        .whyline{padding:8px 10px;border-radius:11px;background:#eef7f2;color:#2f6b52;font-size:11px;line-height:15px;font-weight:600}
+        .choice{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d9e2dc;border-radius:12px;background:#fff;text-align:center;font-size:13px;font-weight:700}
+        .choice.sel{border-color:var(--g);background:#e9f4ee;box-shadow:0 0 0 1px var(--g) inset}
+        .yn{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+        .yn .choice{min-height:52px;font-size:14px}
+        .sheetshade{position:absolute;inset:0;background:rgba(20,30,25,.42);z-index:4}
+        .sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px 16px;box-shadow:0 -8px 28px rgba(0,0,0,.18)}
+        .grab{width:42px;height:4px;border-radius:99px;background:#d5ddd8;margin:0 auto 12px}
+        .steps{display:flex;gap:5px;margin:8px 0 12px}
+        .step{height:4px;flex:1;border-radius:99px;background:#e0e7e3}
+        .step.on{background:var(--g)}
+        .fjhead{display:flex;align-items:center;gap:8px;padding:11px 12px;background:#fff;border-bottom:1px solid #e6eae7;position:sticky;top:0;z-index:3}
+        .fjhead b{font-size:14px;flex:1;text-align:center;font-weight:700}
+        .fjback{font-size:19px;color:#3c4a42;line-height:1;width:18px}
+        .fjshare{border:1px solid #cfd8d2;border-radius:99px;padding:3px 9px;font-size:9px;color:#3c4a42;font-weight:600}
+        .fjpage{padding:10px 10px 16px;background:#f6f7f5}
+        .fjcard{background:#fff;border:1px solid #e7ece9;border-radius:14px;padding:12px;margin-bottom:9px}
+        .fjtitle{font-size:16px;font-weight:800;margin:0}
+        .fjcompany{font-size:10px;color:#7a857f;margin:2px 0 8px}
+        .fjsal,.fjloc{font-size:11px;margin:0 0 2px;color:#26312a}
+        .fjloc{margin-bottom:9px}
+        .fjchips{display:flex;flex-wrap:wrap;gap:6px}
+        .fjc{background:#f0f4f1;border-radius:8px;padding:4px 8px;font-size:9px;color:#3c4a42;font-weight:600}
+        .fjc.hl{background:#e4f4e9;color:#0b6e4f}
+        .fjb{font-size:12px;display:block;margin-bottom:8px;font-weight:800}
+        .fjrows{font-size:10px;color:#3c4a42;display:grid;gap:3px;margin-bottom:9px;line-height:1.5}
+        .fjrows b{font-weight:700}
+        .fjmut{font-size:10px;color:#7a857f;margin:5px 0 0}
+        .fjmut2{font-size:10px;color:#3c4a42;margin:0;line-height:1.7}
+        .fjreport{display:inline-block;margin-top:8px;border:1px solid #e3b7ae;color:#c84a2a;border-radius:99px;padding:3px 10px;font-size:9px;font-weight:600}
+        .fjsec{font-size:12px;font-weight:800;margin:12px 4px 6px}
+        .fjmore{display:flex;gap:8px;overflow:hidden}
+        .fjm{flex:none;width:150px;background:#fff;border:1px solid #e7ece9;border-radius:12px;padding:10px}
+        .fjm b{font-size:11px;display:block}
+        .fjm small{font-size:9px;color:#7a857f;display:block;margin:2px 0 6px}
+        .fjm .fjsal2{font-size:10px;margin:6px 0;display:block}
+        .fjapplymini{display:inline-block;background:#0066cc;color:#fff;border-radius:8px;padding:4px 12px;font-size:9px;font-weight:700}
+        .fjapply{display:flex;gap:8px;padding:9px 12px;background:#fff;border-top:1px solid #e6eae7}
+        .fjapply button{flex:1;border:none;border-radius:10px;min-height:40px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer}
+        .fjb1{background:var(--g);color:#fff}
+        .fjb1.done{background:#e4f4e9;color:#0b6e4f;cursor:default}
+        .fjb2{background:#e8ebe9;color:#5f6b66}
+        .fjscore{background:#fff;border:1px solid #e7ece9;border-radius:14px;padding:12px;margin-bottom:9px}
+        .fjscorerow{display:flex;gap:11px;align-items:center;cursor:pointer}
+        .fjring{width:54px!important;height:54px!important;flex:none}
+        .fjring:before{inset:6px!important}
+        .fjring b{font-size:14px!important}
+        .fjchev{margin-left:auto;color:#8a9690;font-size:14px;flex:none}
+        .fjscoremain{flex:1;min-width:0}
+        .fjscoremain>b{font-size:12px}
+        .fjpanel{margin-top:10px;border-top:1px solid #eef1ef;padding-top:10px}
+        .fjdone{font-size:11px;margin:0 0 4px;line-height:1.5}
+        .fjpills{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+        .fjpills .chip{font-size:9px;padding:3px 8px}
+        .fjhook{background:#eef7f2;border-radius:10px;padding:8px 10px;font-size:9px;color:#2f6b52;margin:10px 0;line-height:1.5}
+        .fjtoast{position:absolute;left:14px;right:14px;bottom:128px;z-index:9;background:#23332b;color:#fff;border-radius:12px;padding:9px 12px;font-size:10px;text-align:center;font-weight:600}
+        .fjq{font-size:12px;font-weight:600;margin:2px 0 8px;line-height:1.5}
+        .fjskip{display:block;margin:10px auto 2px;background:none;border:none;color:var(--g);font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;padding:4px 10px}
+        .fjlvl{display:inline-block;background:var(--soft);color:var(--g);border-radius:99px;padding:1px 7px;font-size:8px;font-weight:800;letter-spacing:.04em;margin-bottom:5px}
+        .fjqstrip{display:flex;gap:6px;margin:8px 0 10px;overflow-x:auto;scrollbar-width:none}
+        .fjqstrip::-webkit-scrollbar,.fjqcar::-webkit-scrollbar{display:none}
+        .fjqc{flex:none;min-width:66px;border:1px solid #dfe6e1;border-radius:10px;padding:6px 8px;background:#fff;text-align:left}
+        .fjqc b{font-size:9px;display:block;color:#3c4a42}
+        .fjqc small{font-size:8px;color:#98a29c;font-weight:600}
+        .fjqc.act{border-color:var(--g);box-shadow:0 0 0 2px rgba(11,110,79,.12)}
+        .fjqc.act small{color:var(--g)}
+        .fjqc.done{background:#e4f4e9;border-color:#bcd9c8}
+        .fjqc.done small{color:#0b6e4f}
+        .fjqcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;scrollbar-width:none;border-radius:14px}
+        .fjqcard{flex:none;width:100%;box-sizing:border-box;scroll-snap-align:start;border-radius:14px;padding:12px;transition:opacity .25s}
+        .fjqcard.miss{background:#f4f6f5;border:1px solid #e3e9e6}
+        .fjqcard.disc{background:#fdf6e6;border:1px solid #f0e0b4}
+        .fjqcard.answered{opacity:.5}
+        .fjqcard h5{margin:0 0 3px;font-size:12px;font-weight:800}
+        .fjqcard .fjqsub{font-size:10px;color:#5f6b66;margin:0 0 10px;line-height:1.5}
+        .fjqopt{display:flex;width:100%;box-sizing:border-box;align-items:center;min-height:38px;padding:9px 12px;border:1px solid #dfe6e1;border-radius:10px;background:#fff;font-size:11px;font-weight:700;font-family:inherit;color:#26312a;cursor:pointer;margin-bottom:6px;text-align:left}
+        .fjqopt.sel{border-color:var(--g);background:#e9f4ee;color:#0b6e4f;box-shadow:0 0 0 1px var(--g) inset}
+        .fjqfoot{font-size:9px;color:#8a9490;margin:4px 0 0;line-height:1.5}
+        @media (max-width:900px){.page{grid-template-columns:1fr;align-items:start;gap:24px}.intro{max-width:680px;text-align:center;margin:0 auto}h1{max-width:none;font-size:clamp(36px,9vw,54px)}.lede{margin-left:auto;margin-right:auto}.instructions{max-width:380px;margin-left:auto;margin-right:auto;text-align:left}.actions{justify-content:center}.mockup-stage{min-height:690px}}
+        @media (max-width:430px){.page{padding:14px}.mockup-stage{padding:8px;min-height:650px;border-radius:24px}.phonewrap{width:304px;height:645px}.phone{transform:scale(.75)}}
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">09 · Final flow · decided</p>
+            <h1 id="page-title">End-to-end apply flow</h1>
+            <p class="lede">Interactive mobile mockup: untouched job page, maximum two level-wise questions at apply time, simultaneous save + apply, then a job-relevancy card that improves in place.</p>
+            <ul class="instructions" aria-label="How to try the mockup">
+                <li><span>1</span>Tap <b>Apply Now</b> inside the phone.</li>
+                <li><span>2</span>Answer or skip both quick questions.</li>
+                <li><span>3</span>Open the relevancy card and fill missing details.</li>
+            </ul>
+            <div class="actions">
+                <button class="restart" id="restart" type="button">Restart flow</button>
+                <span class="hint">Only the decided row 09 mockup is shown.</span>
+            </div>
+        </section>
+        <section class="mockup-stage" aria-label="Interactive final mobile flow">
+            <div id="flowMount"></div>
+        </section>
+    </main>
+
+    <script>
+        const $ = (q, r = document) => r.querySelector(q);
+        const bottom = `<nav class="bottom" aria-label="Main">${[['Home','homelink.png'],['Jobs','activejoblink.png'],['Profile','profilelink.png'],['Play','blackplay.png'],['Career','blackcareerlogo.png']].map((x,i)=>`<span class="navitem${i===1?' active':''}"><img src="assets/${x[1]}" alt=""><span>${x[0]}</span></span>`).join('')}</nav>`;
+        const appbar = `<div class="appbar"><span class="brand"><img class="logo" src="assets/shraminLogo.png" alt="ShramIN logo"><span class="brandtxt"><b>ShramIN</b><small>Careers</small></span></span></div>`;
+        function qwhy(text) { return `<div class="whyline">${text}</div>` }
+
+        function fjJobPage() {
+            return `<div class="fjhead"><span class="fjback">&lsaquo;</span><b>Job description</b><span class="fjshare">&#8599; Share</span></div><div class="fjpage">
+                <div class="fjcard"><p class="fjtitle">Warehouse Technician</p><p class="fjcompany">ShramIN Connect Pvt Ltd</p><p class="fjsal">&#8377; Salary: Rs. 10,000 to Rs. 15,000</p><p class="fjloc">Location: Palnadu</p><div class="fjchips"><span class="fjc hl">20 Openings</span><span class="fjc">Type of work: Contractual</span></div></div>
+                <div class="fjscore fhide">
+                    <div class="fjscorerow" data-f="card" role="button" tabindex="0" aria-label="Open job relevancy details"><span class="ring fjring" style="background:conic-gradient(var(--g) 0 68%,#e4e9e6 0)"><b>68</b></span><div class="fjscoremain"><b>Job relevancy</b><p class="tiny muted" style="margin:1px 0 5px">Medium confidence &middot; <span class="fjmiss">3 details missing</span></p><div class="meter"><i class="fjmeterfill" style="width:68%"></i></div></div><span class="fjchev">&#9662;</span></div>
+                    <div class="fjpanel fhide">
+                        <p class="fjdone">You have completed <b class="fjpct">68%</b> job relevancy &mdash; <b>32% missing</b></p>
+                        <div class="fjpills"><span class="chip match">Trade &#10003;</span><span class="chip match">ITI &#10003;</span><span class="chip match">Experience &#10003;</span><span class="chip discuss">Location &mdash; discuss</span></div>
+                        <div class="fjqstrip" aria-label="Missing detail progress">
+                            <div class="fjqc act"><b>Skills</b><small>asking</small></div>
+                            <div class="fjqc"><b>Salary</b><small>missing</small></div>
+                            <div class="fjqc"><b>Shift</b><small>discuss</small></div>
+                        </div>
+                        <div class="fjqcar">
+                            <div class="fjqcard miss" data-val="78">
+                                <h5>One detail is missing for this job</h5>
+                                <p class="fjqsub">This job uses warehouse skills, but no skills are visible in your profile. Which one is strongest?</p>
+                                <button class="fjqopt" data-f="qans">Loading / unloading &mdash; add it</button>
+                                <button class="fjqopt" data-f="qans">Inventory handling &mdash; add it</button>
+                                <button class="fjqopt" data-f="qans">Forklift operation &mdash; add it</button>
+                                <p class="fjqfoot">Adding a skill never blocks you &mdash; it only raises recruiter confidence.</p>
+                            </div>
+                            <div class="fjqcard miss" data-val="87">
+                                <h5>One detail is missing for this job</h5>
+                                <p class="fjqsub">Your salary expectation is not visible &mdash; recruiters use it to decide quickly.</p>
+                                <button class="fjqopt" data-f="qans">Rs. 10,000 &ndash; 12,000</button>
+                                <button class="fjqopt" data-f="qans">Rs. 12,000 &ndash; 15,000</button>
+                                <button class="fjqopt" data-f="qans">Above Rs. 15,000</button>
+                                <p class="fjqfoot">You can change this anytime &mdash; nothing is fixed.</p>
+                            </div>
+                            <div class="fjqcard disc" data-val="96">
+                                <h5>One thing needs your confirmation</h5>
+                                <p class="fjqsub">This job runs in the afternoon shift, 09:00 AM &ndash; 06:00 PM. Does this timing work for you?</p>
+                                <button class="fjqopt" data-f="qans">Works for me</button>
+                                <button class="fjqopt" data-f="qans">Need to discuss</button>
+                                <p class="fjqfoot">&ldquo;Need to discuss&rdquo; is honest &mdash; the recruiter sees it labelled, never as a rejection.</p>
+                            </div>
+                        </div>
+                        <p class="fjhook">Fill these details to increase your chances of selection &mdash; recruiters shortlist complete profiles first. Everything you add here also strengthens the application you just sent.</p>
+                    </div>
+                </div>
+                <div class="fjcard"><b class="fjb">Qualifications</b><div class="fjchips"><span class="fjc">Experience: 3-5 yrs</span><span class="fjc">Education: ITI</span></div></div>
+                <div class="fjcard"><b class="fjb">Job Details</b><div class="fjrows"><div>Trade / job category: <b>Warehouse Technician</b></div><div>Job Shift: Afternoon</div><div>Job Timing: 09:00 AM &ndash; 06:00 PM</div><div>Job Posted Date: 02-12-2026</div></div><div class="fjchips"><span class="fjc">Bike/DL: No</span><span class="fjc">Passport: No</span></div></div>
+                <div class="fjcard"><b class="fjb">Job description</b><p class="fjmut">Details &#9662;</p></div>
+                <div class="fjcard"><b class="fjb">Disclaimer</b><p class="fjmut">There are no charges to search and apply Job</p><span class="fjreport">&#9873; Report</span></div>
+                <p class="fjsec">About Company</p>
+                <div class="fjcard"><p class="fjmut2"><b>Company name:</b> ShramIN Connect Pvt Ltd<br><b>Recruiter type:</b> Placement Agency<br><b>Address:</b> C-1105</p></div>
+                <p class="fjsec">More jobs</p>
+                <div class="fjmore"><div class="fjm"><b>Carpenter</b><small>ShramIN Pvt ltd</small><div class="fjchips"><span class="fjc hl">Full time</span><span class="fjc hl">12th pass</span></div><small>Mohla &middot; 20 Openings</small><b class="fjsal2">Rs. 25,001 &ndash; 50,000</b><span class="fjapplymini">Apply Now</span></div><div class="fjm"><b>Boiler Attendant</b><small>ShramIN Pvt ltd</small><div class="fjchips"><span class="fjc hl">Full time</span></div><small>Gorakhpur &middot; 20 Openings</small><b class="fjsal2">Rs. 25,001 &ndash; 40,000</b><span class="fjapplymini">Apply Now</span></div></div>
+            </div>`;
+        }
+
+        function fjSheet() {
+            return `<div class="sheetshade fjshade fhide"></div>
+            <div class="sheet fjsheet fhide" style="padding-bottom:14px"><div class="grab"></div>
+                <div class="fq1">
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step"></span></div>
+                    <span class="fjlvl">LEVEL 1 &middot; EDUCATION MISSING</span>
+                    <p class="fjq">This job needs ITI. Did you complete ITI?</p>
+                    ${qwhy('We ask this because education is mandatory for this job.')}
+                    <div class="yn"><button class="choice" data-f="a1">Yes, ITI completed</button><button class="choice" data-f="a1">No / not yet</button></div>
+                    <button class="fjskip" data-f="skip1">Skip</button>
+                </div>
+                <div class="fq2 fhide">
+                    <p class="question-title">One quick question before apply</p>
+                    <div class="steps"><span class="step on"></span><span class="step on"></span></div>
+                    <span class="fjlvl">LEVEL 2 &middot; EXPERIENCE MISSING</span>
+                    <p class="fjq">Have you worked as a Warehouse Technician before?</p>
+                    ${qwhy('This job asks for 3&ndash;5 years of experience.')}
+                    <div class="yn"><button class="choice" data-f="a2">Yes, 3+ years</button><button class="choice" data-f="a2">Yes, less than 3</button></div>
+                    <div class="yn" style="margin-top:6px"><button class="choice" data-f="a2">Fresher &mdash; trained in trade</button><button class="choice" data-f="a2">Fresher &mdash; completely new</button></div>
+                    <button class="fjskip" data-f="skip2">Skip</button>
+                </div>
+            </div>`;
+        }
+
+        function flowPhone() {
+            return `<div class="phonewrap"><div class="phone"><div class="pi">${appbar}<div class="screen">${fjJobPage()}</div><div class="fjapply"><button class="fjb1" data-f="apply">Apply Now</button><button class="fjb2">Call HR</button></div>${bottom}${fjSheet()}<div class="fjtoast fhide" role="status">Answers saved &middot; Application sent</div></div></div></div>`;
+        }
+
+        function mountFlow() {
+            $('#flowMount').innerHTML = flowPhone();
+        }
+
+        mountFlow();
+        $('#restart').addEventListener('click', mountFlow);
+
+        document.addEventListener('click', e => {
+            const fl = e.target.closest('[data-f]');
+            if (!fl) return;
+            const pi = fl.closest('.pi');
+            if (!pi) return;
+            const act = fl.dataset.f;
+            const q = s => pi.querySelector(s);
+
+            if (act === 'apply') {
+                q('.fjshade').classList.remove('fhide');
+                q('.fjsheet').classList.remove('fhide');
+                return;
+            }
+
+            if (act === 'a1' || act === 'skip1') {
+                fl.classList.add('sel');
+                q('.fq1').classList.add('fhide');
+                q('.fq2').classList.remove('fhide');
+                return;
+            }
+
+            if (act === 'a2' || act === 'skip2') {
+                fl.classList.add('sel');
+                q('.fjshade').classList.add('fhide');
+                q('.fjsheet').classList.add('fhide');
+                q('.fjscore').classList.remove('fhide');
+                const ab = q('.fjb1');
+                if (ab) {
+                    ab.innerHTML = 'Applied &#10003;';
+                    ab.classList.add('done');
+                    ab.removeAttribute('data-f');
+                }
+                const t = q('.fjtoast');
+                if (t) {
+                    t.classList.remove('fhide');
+                    setTimeout(() => t.classList.add('fhide'), 2400);
+                }
+                const scr = pi.querySelector('.screen');
+                if (scr) scr.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            if (act === 'card') {
+                q('.fjpanel').classList.toggle('fhide');
+                return;
+            }
+
+            if (act === 'qans') {
+                const card = fl.closest('.fjqcard');
+                if (!card || card.classList.contains('answered')) return;
+                card.classList.add('answered');
+                fl.classList.add('sel');
+                const val = +(card.dataset.val || 96);
+                const r = q('.fjring');
+                if (r) {
+                    r.style.background = 'conic-gradient(var(--g) 0 ' + val + '%,#e4e9e6 0)';
+                    const n = r.querySelector('b');
+                    if (n) n.textContent = val;
+                }
+                const mf = q('.fjmeterfill');
+                if (mf) mf.style.width = val + '%';
+                const dn = q('.fjdone');
+                if (dn) dn.innerHTML = 'You have completed <b>' + val + '%</b> job relevancy \u2014 <b>' + (100 - val) + '% missing</b>';
+                const strip = pi.querySelectorAll('.fjqc');
+                const cards = [...pi.querySelectorAll('.fjqcard')];
+                const idx = cards.indexOf(card);
+                if (strip[idx]) {
+                    strip[idx].classList.remove('act');
+                    strip[idx].classList.add('done');
+                    strip[idx].querySelector('small').textContent = 'added \u2713';
+                }
+                const next = card.nextElementSibling;
+                if (next && next.classList.contains('fjqcard')) {
+                    if (strip[idx + 1]) {
+                        strip[idx + 1].classList.add('act');
+                        strip[idx + 1].querySelector('small').textContent = 'asking';
+                    }
+                    const car = q('.fjqcar');
+                    if (car) setTimeout(() => car.scrollBy({ left: car.clientWidth, behavior: 'smooth' }), 350);
+                } else {
+                    const ms = q('.fjmiss');
+                    if (ms) ms.textContent = 'nearly complete';
+                    if (dn) dn.innerHTML = 'You have completed <b>' + val + '%</b> job relevancy \u2014 strong for this job';
+                    const hk = q('.fjhook');
+                    if (hk) hk.textContent = 'Strong profile \u2014 the recruiter now sees a complete picture for this job. Every answer is attached to the application you sent.';
+                    const t = q('.fjtoast');
+                    if (t) {
+                        t.textContent = 'Details saved \u00b7 Relevancy updated';
+                        t.classList.remove('fhide');
+                        setTimeout(() => t.classList.add('fhide'), 2200);
+                    }
+                }
+                const left = pi.querySelectorAll('.fjqcard:not(.answered)').length;
+                const ms2 = q('.fjmiss');
+                if (ms2 && left > 0) ms2.textContent = left + (left === 1 ? ' detail missing' : ' details missing');
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fjscorerow')) {
+                e.preventDefault();
+                e.target.click();
+            }
+        });
+    </script>
+</body>
+
+</html>
