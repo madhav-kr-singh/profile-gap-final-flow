@@ -112,6 +112,15 @@
         .fjtoast{position:absolute;left:14px;right:14px;bottom:128px;z-index:9;background:#23332b;color:#fff;border-radius:12px;padding:9px 12px;font-size:10px;text-align:center;font-weight:600}
         .fjq{font-size:12px;font-weight:600;margin:2px 0 8px;line-height:1.5}
         .fjskip{display:block;margin:10px auto 2px;background:none;border:none;color:var(--g);font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;padding:4px 10px}
+        .fjmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:88%;background:#fff;border-radius:18px;padding:15px 14px 12px;box-shadow:0 14px 42px rgba(0,0,0,.25)}
+        .fjmodal .question-title{text-align:center;font-size:16px;line-height:22px}
+        .fjmodal .steps{margin:10px 0 13px}
+        .fjmodal .fjq{font-size:13px;font-weight:650;margin:0 0 8px}
+        .fjmodal .whyline{text-align:center;font-size:10px;padding:8px;margin-bottom:10px}
+        .fjmodal .yn{gap:8px;margin-top:10px}
+        .fjmodal .yn .choice{min-height:50px;font-size:12px;padding:8px 6px}
+        .fjconfirm{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:800;font-size:13px;margin-top:12px;font-family:inherit}
+        .fjmodal .fjskip{margin-top:8px}
         .fjlvl{display:inline-block;background:var(--soft);color:var(--g);border-radius:99px;padding:1px 7px;font-size:8px;font-weight:800;letter-spacing:.04em;margin-bottom:5px}
         .fjqstrip{display:flex;gap:6px;margin:8px 0 10px;overflow-x:auto;scrollbar-width:none}
         .fjqstrip::-webkit-scrollbar,.fjqcar::-webkit-scrollbar{display:none}
@@ -218,24 +227,24 @@
 
         function fjSheet() {
             return `<div class="sheetshade fjshade fhide"></div>
-            <div class="sheet fjsheet fhide" style="padding-bottom:14px"><div class="grab"></div>
+            <div class="fjmodal fjsheet fhide" role="dialog" aria-modal="true" aria-label="Quick questions before apply">
                 <div class="fq1">
                     <p class="question-title">One quick question before apply</p>
                     <div class="steps"><span class="step on"></span><span class="step"></span></div>
-                    <span class="fjlvl">LEVEL 1 &middot; EDUCATION MISSING</span>
                     <p class="fjq">This job needs ITI. Did you complete ITI?</p>
                     ${qwhy('We ask this because education is mandatory for this job.')}
-                    <div class="yn"><button class="choice" data-f="a1">Yes, ITI completed</button><button class="choice" data-f="a1">No / not yet</button></div>
+                    <div class="yn"><button class="choice" data-f="pick1">Yes, ITI completed</button><button class="choice" data-f="pick1">No / not yet</button></div>
+                    <button class="fjconfirm" data-f="c1">Confirm and apply</button>
                     <button class="fjskip" data-f="skip1">Skip</button>
                 </div>
                 <div class="fq2 fhide">
                     <p class="question-title">One quick question before apply</p>
                     <div class="steps"><span class="step on"></span><span class="step on"></span></div>
-                    <span class="fjlvl">LEVEL 2 &middot; EXPERIENCE MISSING</span>
                     <p class="fjq">Have you worked as a Warehouse Technician before?</p>
                     ${qwhy('This job asks for 3&ndash;5 years of experience.')}
-                    <div class="yn"><button class="choice" data-f="a2">Yes, 3+ years</button><button class="choice" data-f="a2">Yes, less than 3</button></div>
-                    <div class="yn" style="margin-top:6px"><button class="choice" data-f="a2">Fresher &mdash; trained in trade</button><button class="choice" data-f="a2">Fresher &mdash; completely new</button></div>
+                    <div class="yn"><button class="choice" data-f="pick2">Yes, 3+ years</button><button class="choice" data-f="pick2">Yes, less than 3</button></div>
+                    <div class="yn" style="margin-top:6px"><button class="choice" data-f="pick2">Fresher &mdash; trained in trade</button><button class="choice" data-f="pick2">Fresher &mdash; completely new</button></div>
+                    <button class="fjconfirm" data-f="c2">Confirm and apply</button>
                     <button class="fjskip" data-f="skip2">Skip</button>
                 </div>
             </div>`;
@@ -266,15 +275,20 @@
                 return;
             }
 
-            if (act === 'a1' || act === 'skip1') {
+            if (act === 'pick1' || act === 'pick2') {
+                const group = fl.closest('.fq1,.fq2');
+                if (group) group.querySelectorAll('.choice').forEach(c => c.classList.remove('sel'));
                 fl.classList.add('sel');
+                return;
+            }
+
+            if (act === 'c1' || act === 'skip1') {
                 q('.fq1').classList.add('fhide');
                 q('.fq2').classList.remove('fhide');
                 return;
             }
 
-            if (act === 'a2' || act === 'skip2') {
-                fl.classList.add('sel');
+            if (act === 'c2' || act === 'skip2') {
                 q('.fjshade').classList.add('fhide');
                 q('.fjsheet').classList.add('fhide');
                 q('.fjscore').classList.remove('fhide');
